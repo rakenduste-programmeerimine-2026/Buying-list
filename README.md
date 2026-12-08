@@ -1,4 +1,4 @@
-# Buying-list 🛍️
+# Kosmeetika märkmik 🛍️
  
 Lihtne veebirakendus kosmeetikavahendite ostunimekirja pidamiseks.
  
@@ -55,7 +55,7 @@ Seos: **üks pood → mitu toodet**. Poe kustutamisel kustuvad ka selle tooted (
  
 ```bash
 git clone <repo-url>
-cd buying-list
+cd Buying-list/kosmeetika-app
 ```
  
 ### 2. Paigalda sõltuvused
