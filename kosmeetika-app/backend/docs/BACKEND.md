@@ -135,6 +135,10 @@ nimekirjale ligi ka teisest seadmest (telefon + arvuti).
 
 Vastab täpselt frontendi failidele `lib/api-http.ts` ja `lib/types.ts`.
 
+Masinloetav kirjeldus: [`openapi.json`](openapi.json) (OpenAPI 3.1; ava nt
+[editor.swagger.io](https://editor.swagger.io) või Postmanis). Test `tests/openapi.test.ts`
+kontrollib, et kirjeldus ja koodis olevad marsruudid ühtivad.
+
 | Meetod | Tee | Keha | Vastus |
 | --- | --- | --- | --- |
 | GET | `/api/stores` | – | `StoreSummary[]` |
@@ -147,6 +151,7 @@ Vastab täpselt frontendi failidele `lib/api-http.ts` ja `lib/types.ts`.
 | POST | `/api/stores/:id/clear-needed` | – | `204` |
 | PATCH | `/api/products/:id` | `{ needed?, name? }` | `Product` |
 | DELETE | `/api/products/:id` | – | `204` |
+| POST | `/api/dev/seed` | – | `201 { stores, products, skipped }` (ainult `ENABLE_DEMO_SEED=true`, muidu 404) |
 | GET | `/api/health` | – | `200 { status: "ok" }` / `503 { status: "degraded" }` |
 
 Veavastus: `{ "error": "Poe nimi ei tohi olla tühi.", "code": "VALIDATION" }`.
