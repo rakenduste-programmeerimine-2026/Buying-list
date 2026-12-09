@@ -147,6 +147,7 @@ Vastab täpselt frontendi failidele `lib/api-http.ts` ja `lib/types.ts`.
 | POST | `/api/stores/:id/clear-needed` | – | `204` |
 | PATCH | `/api/products/:id` | `{ needed?, name? }` | `Product` |
 | DELETE | `/api/products/:id` | – | `204` |
+| GET | `/api/health` | – | `200 { status: "ok" }` / `503 { status: "degraded" }` |
 
 Veavastus: `{ "error": "Poe nimi ei tohi olla tühi.", "code": "VALIDATION" }`.
 
@@ -157,6 +158,7 @@ Veavastus: `{ "error": "Poe nimi ei tohi olla tühi.", "code": "VALIDATION" }`.
 | `FORBIDDEN` | 403 | RLS keelas või päring teiselt saidilt |
 | `NOT_FOUND` | 404 | poodi/toodet pole (või kuulub teisele kasutajale) |
 | `CONFLICT` | 409 | unikaalsuse rikkumine |
+| `RATE_LIMITED` | 429 | üle 60 muudatuse minutis (päis `Retry-After`) |
 | `CONFIG` | 503 | Supabase'i keskkonnamuutujad puuduvad |
 | `UNKNOWN` | 500 | muu viga (detailid ainult serveri logis) |
 
@@ -193,6 +195,10 @@ kasutada täpselt samu reegleid.
 - **CSRF**: muutvad API päringud nõuavad `Content-Type: application/json` ja
   kontrollivad `Origin` / `Sec-Fetch-Site` päiseid. Server Actions kontrollivad
   päritolu Next.js-is ise.
+- **Päringupiirang**: muutvad päringud (API ja Server Actions) on piiratud
+  60-ga minutis kasutaja (JWT `sub`) kohta → `429` + `Retry-After`. Lugemist ei
+  piirata. Piirang on serveri mälus (`lib/data/rateLimit.ts`), mitme instantsi
+  korral instantsi kohta.
 - **Päringu suurus** max 2 KB; lisaväljad kehas (nt `id`, `user_id`) jäetakse
   tähelepanuta, sest andmebaasi saadetakse ainult lubatud väljad.
 - **Vead**: SQL-i ja tabelite detaile kasutajale ei näidata.
@@ -224,5 +230,11 @@ Next.js build'i.
 
 - Anonüümne kasutaja on seotud seadme küpsisega: teises seadmes on teine nimekiri,
   kuni frontend lisab konto sidumise (`upgradeAnonymousUser`).
-- `npm audit` näitab Next.js 15 sõltuvuses (postcss) hoiatust; parandus on Next.js 16,
-  mis on suurem uuendus ja tuleks teha koos frontendiga.
+- Next.js 15 sisaldab vana postcss'i; `package.json` → `overrides` sunnib
+  parandatud versiooni (8.5.34), nii et `npm audit` näitab 0 haavatavust. Next.js 16
+  uuendus tuleks teha koos frontendiga.
+- Päringupiirang on serveri mälus: mitme serveri-instantsi korral (nt Vercel) on
+  piir instantsi kohta. Tootmises sobiks jagatud hoidla (nt Upstash Redis).
+
+Testide ja kontrollide tulemused: [`KONTROLLID.md`](KONTROLLID.md).
+Arhitektuur (esitluse jaoks): [`ARHITEKTUUR.md`](ARHITEKTUUR.md).
