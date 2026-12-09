@@ -67,6 +67,7 @@ käivitumast, kui seal on `sb_secret_` võti).
    - `supabase/sql/00_check_rls.sql` – vaata, mis praegu kehtib (ei muuda midagi)
    - `supabase/sql/01_constraints.sql` – nimede piirangud andmebaasis + indeks
    - `supabase/sql/02_rls_auth.sql` – `user_id` veerg + RLS reeglid
+   - `supabase/sql/03_limits.sql` – ülempiirid: kuni 200 poodi kasutaja ja 500 toodet poe kohta
 5. Pärast seda **Advisors → Security Advisor** ei tohiks näidata
    „RLS disabled“ hoiatusi.
 

@@ -10,4 +10,6 @@ trap 'dropdb --if-exists "$DB"' EXIT
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/00_supabase_stub.sql
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f sql/01_constraints.sql
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f sql/02_rls_auth.sql
+psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f sql/03_limits.sql
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/10_rls.test.sql
+psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/20_limits.test.sql

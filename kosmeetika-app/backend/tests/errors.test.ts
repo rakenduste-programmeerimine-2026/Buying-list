@@ -10,12 +10,18 @@ describe("mapDbError", () => {
     ["23502", "VALIDATION"],
     ["23514", "VALIDATION"],
     ["22001", "VALIDATION"],
+    ["54000", "VALIDATION"],
     ["42501", "FORBIDDEN"],
     ["PGRST301", "FORBIDDEN"],
     ["XX000", "UNKNOWN"],
     [undefined, "UNKNOWN"],
   ])("%s → %s", (code, expected) => {
     expect(mapDbError({ code, message: "secret sql detail" }, "store", "test").code).toBe(expected);
+  });
+
+  it("ülempiiri teade sõltub kirjest (03_limits.sql)", () => {
+    expect(mapDbError({ code: "54000" }, "store", "t").error).toBe("Poodide arv on piiratud (kuni 200).");
+    expect(mapDbError({ code: "54000" }, "product", "t").error).toBe("Selles poes on liiga palju tooteid (kuni 500).");
   });
 
   it("ei leki kunagi andmebaasi teadet kasutajale", () => {
