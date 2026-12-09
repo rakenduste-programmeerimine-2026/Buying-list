@@ -98,7 +98,7 @@ export default function StoreListView() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Poe nimi, nt Douglas"
+            placeholder="Poe nimi"
             aria-label="Poe nimi"
             maxLength={40}
           />
