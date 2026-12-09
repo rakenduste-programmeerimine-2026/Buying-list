@@ -130,4 +130,4 @@ erDiagram
 2. „Backend valideerib sisendi, kontrollib sessiooni ja saadab päringu Supabase'i
    koos kasutaja JWT-ga. Andmebaasi RLS reeglid tagavad, et igaüks näeb ainult oma poode.“
 3. „Registreerimist pole vaja: iga seade saab automaatselt anonüümse kasutaja.“
-4. „Kvaliteet: 303 automaattesti, RLS testid päris Postgres'is ja GitHub Actions iga PR-i peal.“
+4. „Kvaliteet: 336 automaattesti, RLS testid päris Postgres'is ja GitHub Actions iga PR-i peal.“

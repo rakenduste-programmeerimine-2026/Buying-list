@@ -31,7 +31,10 @@ Seis: 9. detsember 2026 (enne lõppesitlust 10. detsembril).
 | CSRF-kaitse, päringu suuruse piir, turvapäised | ✅ |
 | Muudatuste päringupiirang (rate limit) | ✅ uus: 60/min kasutaja kohta |
 | Sõltuvustes teadaolevaid haavatavusi pole | ✅ uus: `npm audit` → 0 |
-| Automaattestid + CI | ✅ 303 testi, RLS testid, GitHub Actions |
+| Automaattestid + CI | ✅ 336 testi, 25 RLS/piirangu kontrolli, GitHub Actions, `npm audit` CI-s, Dependabot |
+| Kogumahu piir andmebaasis | ✅ uus: kuni 200 poodi kasutaja ja 500 toodet poe kohta (`03_limits.sql`) |
+| API kirjeldus | ✅ uus: OpenAPI 3.1 (`backend/docs/openapi.json`), testiga koodiga seotud |
+| Demo andmed | ✅ uus: `POST /api/dev/seed` (vaikimisi väljas) |
 | Seadistusjuhend ja näidis-`.env` ilma saladusteta | ✅ README + `kosmeetika-app/.env.example` |
 | Health-kontroll | ✅ uus: `GET /api/health` |
 
@@ -69,14 +72,14 @@ Tõendid: git ajalugu (`git log --all --format='%an %ad %s' --date=short`) ja pu
 2. **Päringupiirang**: üks kasutaja saab teha kuni 60 muudatust minutis, edasi `429 Too Many Requests`. Kaitseb andmebaasi täitmise eest, sest kasutajad tekivad automaatselt.
 3. **`/api/health`**: kiire kontroll demo ja deploy jaoks.
 4. **README**: probleem, ulatus, edukriteerium ja parandatud seadistusjuhend.
+5. **Ülempiirid andmebaasis** (`03_limits.sql`), **demo andmed**, **OpenAPI kirjeldus**, **`npm audit` CI-s + Dependabot**.
 
 ## Järgmised sammud (põhjendatud)
 
 | Ülesanne | Miks | Miks mitte praegu |
 | --- | --- | --- |
-| Rakendada RLS SQL Supabase'i projektis ja kontrollida Security Advisoriga | ilma selleta kaitseb andmeid ainult backend, mitte andmebaas | Supabase'i projekt kuulub teisele liikmele; SQL ja testid on valmis |
+| Rakendada RLS ja piirangute SQL (`02`, `03`) Supabase'i projektis ja kontrollida Security Advisoriga | ilma selleta kaitseb andmeid ainult backend, mitte andmebaas | Supabase'i projekt kuulub teisele liikmele; SQL ja testid on valmis |
 | Konto sidumise vorm (e-post + parool) | kosmeetik tahab sama nimekirja telefonis ja arvutis | backend valmis, vaja frontendi vormi |
 | Ümbernimetamine kasutajaliideses | kirjavea parandamiseks tuleb praegu kustutada ja uuesti lisada | backend valmis, vaja frontendi |
 | Next.js 15 → 16 | uusim versioon, pikem tugi | suur muudatus, mis puudutab ka frontendi; enne esitlust liiga riskantne |
 | Jagatud päringupiirang (nt Upstash Redis) või andmebaasi trigger | praegune piirang on serveri mälus, mitme serveri korral instantsi kohta | ühe serveriga demos piisab; vajab lisateenust |
-| Poodide/toodete arvu ülempiir kasutaja kohta (SQL) | piirab kahju ka siis, kui päringupiirangust mööda minna | vajab SQL muudatust Supabase'is |

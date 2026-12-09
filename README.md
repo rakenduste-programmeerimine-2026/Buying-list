@@ -137,7 +137,7 @@ curl http://localhost:3000/api/health
 ### 5. Testid
 
 ```bash
-npm run check     # TypeScript + ESLint + 303 testi koos katvusega
+npm run check     # TypeScript + ESLint + 336 testi koos katvusega
 npm run test:db   # RLS testid (vajab lokaalset PostgreSQL-i, CI-s käib automaatselt)
 ```
 
