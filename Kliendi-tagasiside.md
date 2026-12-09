@@ -8,7 +8,7 @@
 
 **Kasulik ja segane:** segadust ei tekitanud miski, kõik oli selge. Kõige kasulikumaks pidas klient seda, et kuna tooteid on palju, ei pea ta iga kord uut nimekirja koostama, vaid märgib linnukesega ära, mida parasjagu vaja on.
 
-**Edasiarendus:** rakendust tasub kliendi arvates edasi arendada. Esimesena tuleks lahendada telefonis kasutamine.
+**Edasiarendus:** rakendust tasub kliendi arvates edasi arendada. Esimesena tuleks lahendada telefonis kasutamine väljaspool kodu võrku.
 
 **Vastavus kokkulepitule:** vastab väga hästi, kõik soovitu on rakenduses olemas.
 
