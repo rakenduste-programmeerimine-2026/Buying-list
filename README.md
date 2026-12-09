@@ -11,6 +11,10 @@ Rakendus on mõeldud kosmeetikule (FIE), kes ostab töövahendeid mitmest poest 
 - **Tooted**: iga poe alla saab lisada tooteid, mida sealt ostetakse.
 - **„Vaja juurde“ märge**: iga toote kõrval on lahter (checkbox), millega saab märkida, et toodet on vaja juurde osta.
 - **Sorteerimine**: „vaja juurde“ märgitud tooted kuvatakse nimekirja **alguses**, ülejäänud nende järel.
+- **Kustutamine**: toote saab eemaldada ja poe kustutada (kinnitusega; poe kustutamisel kustuvad ka selle tooted).
+- **„Võta kõik märked maha“**: eemaldab poe kõigilt toodetelt „vaja juurde“ märke korraga.
+- **Ülevaade avalehel**: iga poe juures on näha toodete arv ja mitu neist on vaja osta.
+- **Privaatne nimekiri ilma sisselogimiseta**: igale seadmele luuakse automaatselt anonüümne kasutaja, nii et igaüks näeb ainult oma poode ja tooteid.
 ### Kasutajavoog
  
 1. Avalehel on poodide loetelu ja võimalus uus pood lisada.
@@ -20,10 +24,12 @@ Rakendus on mõeldud kosmeetikule (FIE), kes ostab töövahendeid mitmest poest 
  
 | Osa | Tehnoloogia |
 | --- | --- |
-| Raamistik | [Next.js](https://nextjs.org/) (App Router) |
+| Raamistik | [Next.js](https://nextjs.org/) 15 (App Router) + React 19 |
 | Keel | [TypeScript](https://www.typescriptlang.org/) |
-| Andmebaas | [Supabase](https://supabase.com/) (PostgreSQL) |
+| Andmebaas | [Supabase](https://supabase.com/) (PostgreSQL, Auth, Row Level Security) |
 | Supabase klient | `@supabase/supabase-js`, `@supabase/ssr` |
+| Valideerimine | [Zod](https://zod.dev/) |
+| Testid | [Vitest](https://vitest.dev/) |
  
  
 ## Andmemudel
@@ -33,8 +39,9 @@ Rakendus on mõeldud kosmeetikule (FIE), kes ostab töövahendeid mitmest poest 
 | Väli | Tüüp | Kirjeldus |
 | --- | --- | --- |
 | `id` | `uuid` (PK) | Unikaalne ID |
-| `name` | `text` | Poe või tootja nimi |
+| `name` | `text` | Poe või tootja nimi (1–100 märki, ei tohi olla tühi) |
 | `created_at` | `timestamptz` | Loomise aeg |
+| `user_id` | `uuid` (FK → `auth.users.id`) | Poe omanik; täidetakse automaatselt (`default auth.uid()`) |
  
 ### `products` – tooted
  
@@ -42,19 +49,23 @@ Rakendus on mõeldud kosmeetikule (FIE), kes ostab töövahendeid mitmest poest 
 | --- | --- | --- |
 | `id` | `uuid` (PK) | Unikaalne ID |
 | `store_id` | `uuid` (FK → `stores.id`) | Pood, kust toodet ostetakse |
-| `name` | `text` | Toote nimi |
-| `is_needed` | `boolean` (vaikimisi `false`) | Kas toodet on vaja juurde |
+| `name` | `text` | Toote nimi (1–100 märki, ei tohi olla tühi) |
+| `is_needed` | `boolean` (`not null`, vaikimisi `false`) | Kas toodet on vaja juurde |
 | `created_at` | `timestamptz` | Loomise aeg |
  
 Seos: **üks pood → mitu toodet**. Poe kustutamisel kustuvad ka selle tooted (`ON DELETE CASCADE`).
  
+**Row Level Security**: mõlemal tabelil on RLS sees. Iga kasutaja näeb ja muudab ainult oma poode ning nende tooteid; sisselogimata (`anon`) roll ei pääse tabelitele ligi.
+ 
  
 ## Projekti käivitamine
+ 
+Vaja on [Node.js](https://nodejs.org/) versiooni **20.9** või uuemat.
  
 ### 1. Klooni repo
  
 ```bash
-git clone <repo-url>
+git clone https://github.com/rakenduste-programmeerimine-2026/Buying-list.git
 cd Buying-list/kosmeetika-app
 ```
  
@@ -66,16 +77,21 @@ npm install
  
 ### 3. Keskkonnamuutujad
  
-Loo projekti juurkausta fail `.env.local`:
+Kopeeri kaustas `kosmeetika-app/` fail `.env.example` nimega `.env.development.local` ja täida väärtused:
  
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<projekti-id>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+NEXT_PUBLIC_USE_MOCK=false
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
  
-Väärtused leiad Supabase'i projektist: **Project Settings → API**.
+Väärtused leiad Supabase'i projektist: **Project Settings → API Keys**. Vana `NEXT_PUBLIC_SUPABASE_ANON_KEY` töötab samuti.
  
-> 🔒 `.env.local` faili **ei tohi** GitHubi lisada (see peab olema `.gitignore`'is).
+- `NEXT_PUBLIC_USE_MOCK=false` – rakendus kasutab Supabase'i andmebaasi.
+- `NEXT_PUBLIC_USE_MOCK=true` – andmed salvestuvad ainult brauseri localStorage'isse (Supabase'i pole vaja). See on vaikimisi seade failis `.env.local`.
+ 
+> 🔒 `.env*.local` failid on `.gitignore`'is ja neid **ei tohi** GitHubi lisada. Kasuta ainult avalikku (publishable/anon) võtit, mitte `service_role` / `sb_secret_` võtit.
  
 ### 4. Käivita arendusserver
  
@@ -84,6 +100,14 @@ npm run dev
 ```
  
 Rakendus avaneb aadressil [http://localhost:3000](http://localhost:3000).
+ 
+### 5. Testid (valikuline)
+ 
+```bash
+npm run check
+```
+ 
+Käivitab TypeScripti kontrolli, ESLinti ja Vitesti testid (sama, mida GitHub Actions teeb). Rohkem: [`BACKEND.md`](kosmeetika-app/backend/docs/BACKEND.md#testid-ja-kvaliteet).
  
  
 ## Kaustade struktuur
@@ -129,6 +153,9 @@ Projekti teeb **kolm arendajat**: Supabase'i osa on valmis, edasi jagunevad üle
 - [x] Supabase'i projekt loodud
 - [x] Tabelid `stores` ja `products` loodud
 - [x] Seosed tabelite vahel
+- [x] Nimede piirangud ja indeks (`backend/supabase/sql/01_constraints.sql`) käivitatud
+- [x] RLS reeglid ja `user_id` veerg (`backend/supabase/sql/02_rls_auth.sql`) käivitatud
+- [x] Anonüümsed sisselogimised lubatud (Authentication → Sign In / Providers)
 ### Backend developer
  
 Backendi ülesanne on ühendada Next.js rakendus Supabase'iga ja pakkuda frontendile valmis funktsioonid andmetega töötamiseks.
@@ -158,9 +185,9 @@ npx supabase gen types typescript --project-id <projekti-id> > backend/types/dat
   - Nimedest eemaldatakse algus- ja lõputühikud
 - [x] **Veahaldus**
   - Funktsioonid tagastavad selge veateate, mida frontend saab kasutajale näidata
-- [ ] **Turvalisus**
+- [x] **Turvalisus**
   - Kontrolli koos Supabase'i poolega, et Row Level Security (RLS) reeglid on paigas
-  - RLS SQL on valmis ja testitud (`kosmeetika-app/backend/supabase/sql/`), tuleb käivitada Supabase'is
+  - RLS SQL on testitud ja Supabase'is käivitatud (`kosmeetika-app/backend/supabase/sql/`)
 
 > ✅ Backend on valmis: kood kaustas `kosmeetika-app/backend/` (`lib/supabase`, `lib/actions`, `lib/data`, `app/api`, `types/database.ts`).
 > Seadistus, funktsioonide ja API kirjeldus ning turvalisus: [`kosmeetika-app/backend/docs/BACKEND.md`](kosmeetika-app/backend/docs/BACKEND.md).
@@ -183,24 +210,25 @@ Frontendi ülesanne on teha **minimalistlik ja lihtsasti kasutatav** kasutajalii
  
 #### Avaleht (`/`)
  
-- [ ] Poodide / tootjate **loetelu**
-- [ ] Iga pood on klikitav ja viib poe lehele (`/stores/[id]`)
-- [ ] **Uue poe lisamise** vorm (nimeväli + nupp „Lisa“)
-- [ ] Tühja loetelu korral sõnum, nt „Poode pole veel lisatud“
+- [x] Poodide / tootjate **loetelu**
+- [x] Iga pood on klikitav ja viib poe lehele (`/stores/[id]`)
+- [x] **Uue poe lisamise** vorm (nimeväli + nupp „Lisa“)
+- [x] Tühja loetelu korral sõnum, nt „Poode pole veel lisatud“
 #### Poe leht (`/stores/[id]`)
  
-- [ ] Poe nimi pealkirjana
-- [ ] Tagasi-link avalehele
-- [ ] Selle poe **toodete nimekiri**
-- [ ] Iga toote kõrval **checkbox** „vaja juurde“
-- [ ] „Vaja juurde“ märgitud tooted on **nimekirja alguses** ja visuaalselt eristatud (nt paksus kirjas või värviga)
-- [ ] Märke muutmisel uueneb nimekirja järjekord kohe
-- [ ] **Uue toote lisamise** vorm (nimeväli + nupp „Lisa“)
-- [ ] Tühja nimekirja korral sõnum, nt „Selles poes pole veel tooteid“
+- [x] Poe nimi pealkirjana
+- [x] Tagasi-link avalehele
+- [x] Selle poe **toodete nimekiri**
+- [x] Iga toote kõrval **checkbox** „vaja juurde“
+- [x] „Vaja juurde“ märgitud tooted on **nimekirja alguses** ja visuaalselt eristatud (nt paksus kirjas või värviga)
+- [x] Märke muutmisel uueneb nimekirja järjekord kohe
+- [x] **Uue toote lisamise** vorm (nimeväli + nupp „Lisa“)
+- [x] Tühja nimekirja korral sõnum, nt „Selles poes pole veel tooteid“
 #### Üldine
  
-- [ ] Kujundus on lihtne, selge ja töötab hästi ka **mobiilis** (kosmeetik kasutab seda tõenäoliselt poes telefonist)
-- [ ] Laadimise ja vea olekud on kasutajale nähtavad
-- [ ] Vormi saab saata ka **Enter**-klahviga
-- [ ] *(valikuline)* poe ja toote muutmine / kustutamine
+- [x] Kujundus on lihtne, selge ja töötab hästi ka **mobiilis** (kosmeetik kasutab seda tõenäoliselt poes telefonist)
+- [x] Laadimise ja vea olekud on kasutajale nähtavad
+- [x] Vormi saab saata ka **Enter**-klahviga
+- [x] *(valikuline)* poe ja toote kustutamine
+- [ ] *(valikuline)* poe ja toote nime muutmine
  
