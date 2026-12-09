@@ -34,6 +34,15 @@ jobs:
       - run: npm run lint:backend
       - run: npm run test:coverage
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Kõrge/kriitilise tasemega teadaolevad turvaaugud tootmissõltuvustes → see kontroll on punane.
+      # Eraldi töö, et uus avalik turvateade ei peidaks testide tulemust.
+      - run: npm audit --omit=dev --audit-level=high
+
   rls:
     name: RLS tests (Postgres)
     runs-on: ubuntu-latest

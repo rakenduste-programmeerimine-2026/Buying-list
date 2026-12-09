@@ -1,0 +1,16 @@
+# Dependabot avab PR-i, kui mõnes sõltuvuses leitakse turvaauk või tuleb uuendus.
+# Väikesed uuendused on grupeeritud, et PR-e oleks vähe; suured (major) tulevad eraldi.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /kosmeetika-app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
