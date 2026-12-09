@@ -13,7 +13,7 @@
 import * as stores from "@/lib/data/stores";
 import type { ActionResult } from "@/lib/data/result";
 import type { Store, StoreWithCounts, StoreWithProducts } from "@/lib/data/types";
-import { revalidateStores, withDb } from "./run";
+import { revalidateStores, withDb, withDbWrite } from "./run";
 
 /** Kõik poed tähestiku järjekorras. */
 export async function getStores(): Promise<ActionResult<Store[]>> {
@@ -37,21 +37,21 @@ export async function getStoreWithProducts(id: string): Promise<ActionResult<Sto
 
 /** Uue poe lisamine. */
 export async function createStore(name: string): Promise<ActionResult<Store>> {
-  const result = await withDb("createStore", (db) => stores.createStore(db, name));
+  const result = await withDbWrite("createStore", (db) => stores.createStore(db, name));
   if (result.ok) revalidateStores();
   return result;
 }
 
 /** Poe nime muutmine. */
 export async function updateStore(id: string, name: string): Promise<ActionResult<StoreWithCounts>> {
-  const result = await withDb("updateStore", (db) => stores.updateStore(db, id, name));
+  const result = await withDbWrite("updateStore", (db) => stores.updateStore(db, id, name));
   if (result.ok) revalidateStores(result.data.id);
   return result;
 }
 
 /** Poe (ja selle toodete) kustutamine. */
 export async function deleteStore(id: string): Promise<ActionResult<{ id: string }>> {
-  const result = await withDb("deleteStore", (db) => stores.deleteStore(db, id));
+  const result = await withDbWrite("deleteStore", (db) => stores.deleteStore(db, id));
   if (result.ok) revalidateStores(result.data.id);
   return result;
 }

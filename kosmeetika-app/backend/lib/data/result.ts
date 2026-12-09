@@ -11,6 +11,7 @@ export type ErrorCode =
   | "CONFLICT" // unikaalsuse rikkumine
   | "UNAUTHORIZED" // kasutaja pole sisse logitud
   | "FORBIDDEN" // RLS keelas toimingu
+  | "RATE_LIMITED" // liiga palju muudatusi lühikese aja jooksul
   | "CONFIG" // Supabase'i seadistus puudub
   | "UNKNOWN"; // muu andmebaasi- või võrguviga
 

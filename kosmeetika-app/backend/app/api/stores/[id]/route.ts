@@ -1,5 +1,5 @@
 import * as stores from "@/lib/data/stores";
-import { revalidateStores, withDb } from "@/lib/actions/run";
+import { revalidateStores, withDb, withDbWrite } from "@/lib/actions/run";
 import { toStoreDetailDto, toStoreSummaryDto } from "@/lib/http/dto";
 import { checkSameOrigin, readMutationBody } from "@/lib/http/request";
 import { errorResponse, json, noContent } from "@/lib/http/respond";
@@ -23,7 +23,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
   if (!body.ok) return errorResponse(body);
 
   // updateStore tagastab ühe päringuga ka toodete arvu (StoreSummary).
-  const result = await withDb("PATCH /api/stores/:id", (db) => stores.updateStore(db, id, body.body.name));
+  const result = await withDbWrite("PATCH /api/stores/:id", (db) => stores.updateStore(db, id, body.body.name));
   if (!result.ok) return errorResponse(result);
   revalidateStores(result.data.id);
   return json(toStoreSummaryDto(result.data));
@@ -35,7 +35,7 @@ export async function DELETE(request: Request, { params }: Ctx) {
   if (originError) return errorResponse(originError);
   const { id } = await params;
 
-  const result = await withDb("DELETE /api/stores/:id", (db) => stores.deleteStore(db, id));
+  const result = await withDbWrite("DELETE /api/stores/:id", (db) => stores.deleteStore(db, id));
   if (!result.ok) return errorResponse(result);
   revalidateStores(result.data.id);
   return noContent();

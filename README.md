@@ -3,6 +3,38 @@
 Lihtne veebirakendus kosmeetikavahendite ostunimekirja pidamiseks.
  
 Rakendus on mõeldud kosmeetikule (FIE), kes ostab töövahendeid mitmest poest ja tootjalt. Rakenduses saab pidada ülevaadet, **millisest poest milliseid tooteid ostetakse** ja **mida on parasjagu juurde vaja**.
+
+## Probleem, ulatus ja edukriteerium
+
+**Kasutaja:** kosmeetik (FIE), kes ostab töövahendeid ja tooteid mitmest poest ja tootjalt.
+
+**Probleem:** ostud on hajutatud mitme poe vahel. Paberil või telefoni märkmetes
+olev nimekiri ei ütle poes seistes kiiresti, **mida just sellest poest** on vaja,
+ja asjad ununevad ostmata.
+
+**Ulatus (MVP):**
+
+- poodide/tootjate lisamine, vaatamine ja kustutamine;
+- iga poe tooted, „vaja juurde“ märge, märgitud tooted nimekirja alguses;
+- kõigi märgete eemaldamine korraga pärast ostlemist;
+- iga seade saab automaatselt oma privaatse nimekirja (anonüümne kasutaja, ilma registreerimiseta);
+- töötab mobiilis.
+
+**Väljaspool ulatust:** hinnad ja kogused, mitme kasutaja ühine nimekiri,
+sisselogimise vorm (backend on olemas, kasutajaliides puudub), poe asukohad.
+
+**Edukriteerium:** kosmeetik avab poes telefonis rakenduse ja näeb selle poe
+„vaja juurde“ tooteid nimekirja alguses ühe puudutusega poe nimel; märge salvestub
+kohe ja on alles ka järgmisel avamisel ning keegi teine tema nimekirja ei näe.
+
+## Dokumentatsioon
+
+| Fail | Sisu |
+| --- | --- |
+| [`backend/docs/BACKEND.md`](kosmeetika-app/backend/docs/BACKEND.md) | backendi seadistus, funktsioonid, HTTP API, turvalisus |
+| [`backend/docs/ARHITEKTUUR.md`](kosmeetika-app/backend/docs/ARHITEKTUUR.md) | kuidas frontend, backend ja andmebaas ühenduvad (esitluse jaoks) |
+| [`backend/docs/KONTROLLID.md`](kosmeetika-app/backend/docs/KONTROLLID.md) | testid ja kontrollid ning nende tulemused |
+| [`docs/NOUDED.md`](docs/NOUDED.md) | tehtud ja tegemata nõuded, panus, parendused ja järgmised sammud |
  
  
 ## Funktsionaalsus
@@ -70,11 +102,13 @@ cd Buying-list/kosmeetika-app
 ```
  
 ### 2. Paigalda sõltuvused
- 
+
+Vaja on Node.js 20.9+ (CI kasutab Node 22). Käsud käivita kaustas `kosmeetika-app/`.
+
 ```bash
 npm install
 ```
- 
+
 ### 3. Keskkonnamuutujad
  
 Kopeeri kaustas `kosmeetika-app/` fail `.env.example` nimega `.env.development.local` ja täida väärtused:
@@ -92,7 +126,10 @@ Väärtused leiad Supabase'i projektist: **Project Settings → API Keys**. Vana
 - `NEXT_PUBLIC_USE_MOCK=true` – andmed salvestuvad ainult brauseri localStorage'isse (Supabase'i pole vaja). See on vaikimisi seade failis `.env.local`.
  
 > 🔒 `.env*.local` failid on `.gitignore`'is ja neid **ei tohi** GitHubi lisada. Kasuta ainult avalikku (publishable/anon) võtit, mitte `service_role` / `sb_secret_` võtit.
- 
+
+Supabase'i poole seadistus (anonüümne sisselogimine, RLS SQL) on kirjas failis
+[`backend/docs/BACKEND.md`](kosmeetika-app/backend/docs/BACKEND.md#2-supabasei-seaded-teeb-supabasei-poole-inimene).
+
 ### 4. Käivita arendusserver
  
 ```bash
@@ -100,16 +137,24 @@ npm run dev
 ```
  
 Rakendus avaneb aadressil [http://localhost:3000](http://localhost:3000).
- 
-### 5. Testid (valikuline)
- 
+
+Kontroll, et server töötab ja Supabase on seadistatud:
+
 ```bash
-npm run check
+curl http://localhost:3000/api/health
+# {"status":"ok","checks":{"supabaseConfig":"ok"},...}
 ```
- 
-Käivitab TypeScripti kontrolli, ESLinti ja Vitesti testid (sama, mida GitHub Actions teeb). Rohkem: [`BACKEND.md`](kosmeetika-app/backend/docs/BACKEND.md#testid-ja-kvaliteet).
- 
- 
+
+### 5. Testid (valikuline)
+
+```bash
+npm run check     # TypeScript + ESLint + 336 testi koos katvusega (sama, mida GitHub Actions teeb)
+npm run test:db   # RLS testid (vajab lokaalset PostgreSQL-i, CI-s käib automaatselt)
+```
+
+Tulemused: [`backend/docs/KONTROLLID.md`](kosmeetika-app/backend/docs/KONTROLLID.md). Rohkem: [`BACKEND.md`](kosmeetika-app/backend/docs/BACKEND.md#testid-ja-kvaliteet).
+
+
 ## Kaustade struktuur
  
 Üks Next.js rakendus (`kosmeetika-app/`), kus frontend ja backend on eraldi kaustades:

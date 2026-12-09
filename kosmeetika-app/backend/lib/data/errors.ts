@@ -32,6 +32,11 @@ export function mapDbError(error: DbError, entity: Entity, context: string): Fai
         "CONFLICT",
         entity === "store" ? "Sellise nimega pood on juba olemas." : "Sellise nimega toode on selles poes juba olemas.",
       );
+    case "54000": // ülempiir (03_limits.sql): liiga palju poode / tooteid
+      return failure(
+        "VALIDATION",
+        entity === "store" ? "Poodide arv on piiratud (kuni 200)." : "Selles poes on liiga palju tooteid (kuni 500).",
+      );
     case "22P02": // vigane UUID vms
     case "23502": // NOT NULL
     case "23514": // CHECK
