@@ -1,5 +1,5 @@
 import * as products from "@/lib/data/products";
-import { revalidateStores, withDb } from "@/lib/actions/run";
+import { revalidateStores, withDbWrite } from "@/lib/actions/run";
 import { checkSameOrigin } from "@/lib/http/request";
 import { errorResponse, noContent } from "@/lib/http/respond";
 
@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: Ctx) {
   if (originError) return errorResponse(originError);
   const { id } = await params;
 
-  const result = await withDb("POST /api/stores/:id/clear-needed", (db) => products.clearNeededProducts(db, id));
+  const result = await withDbWrite("POST /api/stores/:id/clear-needed", (db) => products.clearNeededProducts(db, id));
   if (!result.ok) return errorResponse(result);
   revalidateStores(id);
   return noContent();

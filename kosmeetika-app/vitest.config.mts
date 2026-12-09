@@ -16,6 +16,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["backend/tests/**/*.test.ts"],
+    setupFiles: ["backend/tests/helpers/setup.ts"],
     restoreMocks: true,
     coverage: {
       provider: "v8",

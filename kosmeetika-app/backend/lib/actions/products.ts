@@ -6,7 +6,7 @@
 import * as products from "@/lib/data/products";
 import type { ActionResult } from "@/lib/data/result";
 import type { Product } from "@/lib/data/types";
-import { revalidateStores, withDb } from "./run";
+import { revalidateStores, withDb, withDbWrite } from "./run";
 
 /** Poe tooted, „vaja juurde“ tooted eespool, seejärel tähestiku järjekorras. */
 export async function getProductsByStore(storeId: string): Promise<ActionResult<Product[]>> {
@@ -15,35 +15,35 @@ export async function getProductsByStore(storeId: string): Promise<ActionResult<
 
 /** Uue toote lisamine poele. */
 export async function createProduct(storeId: string, name: string): Promise<ActionResult<Product>> {
-  const result = await withDb("createProduct", (db) => products.createProduct(db, storeId, name));
+  const result = await withDbWrite("createProduct", (db) => products.createProduct(db, storeId, name));
   if (result.ok) revalidateStores(result.data.store_id);
   return result;
 }
 
 /** „Vaja juurde“ märke muutmine. */
 export async function toggleProductNeeded(id: string, isNeeded: boolean): Promise<ActionResult<Product>> {
-  const result = await withDb("toggleProductNeeded", (db) => products.toggleProductNeeded(db, id, isNeeded));
+  const result = await withDbWrite("toggleProductNeeded", (db) => products.toggleProductNeeded(db, id, isNeeded));
   if (result.ok) revalidateStores(result.data.store_id);
   return result;
 }
 
 /** Toote nime muutmine. */
 export async function updateProduct(id: string, name: string): Promise<ActionResult<Product>> {
-  const result = await withDb("updateProduct", (db) => products.updateProduct(db, id, name));
+  const result = await withDbWrite("updateProduct", (db) => products.updateProduct(db, id, name));
   if (result.ok) revalidateStores(result.data.store_id);
   return result;
 }
 
 /** Toote kustutamine. */
 export async function deleteProduct(id: string): Promise<ActionResult<{ id: string; store_id: string }>> {
-  const result = await withDb("deleteProduct", (db) => products.deleteProduct(db, id));
+  const result = await withDbWrite("deleteProduct", (db) => products.deleteProduct(db, id));
   if (result.ok) revalidateStores(result.data.store_id);
   return result;
 }
 
 /** Võtab poe kõigilt toodetelt „vaja juurde“ märke maha. */
 export async function clearNeededProducts(storeId: string): Promise<ActionResult<{ updated: number }>> {
-  const result = await withDb("clearNeededProducts", (db) => products.clearNeededProducts(db, storeId));
+  const result = await withDbWrite("clearNeededProducts", (db) => products.clearNeededProducts(db, storeId));
   if (result.ok) revalidateStores(storeId);
   return result;
 }

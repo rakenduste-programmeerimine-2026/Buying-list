@@ -1,5 +1,5 @@
 import * as products from "@/lib/data/products";
-import { revalidateStores, withDb } from "@/lib/actions/run";
+import { revalidateStores, withDbWrite } from "@/lib/actions/run";
 import { toProductDto } from "@/lib/http/dto";
 import { checkSameOrigin, readMutationBody } from "@/lib/http/request";
 import { errorResponse, json, noContent } from "@/lib/http/respond";
@@ -20,7 +20,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
   if (!body.ok) return errorResponse(body);
 
   // Üks UPDATE mõlema väljaga: muudatus ei saa jääda pooleli.
-  const result = await withDb("PATCH /api/products/:id", (db) =>
+  const result = await withDbWrite("PATCH /api/products/:id", (db) =>
     products.updateProductFields(db, id, { name: body.body.name, isNeeded: body.body.needed }),
   );
   if (!result.ok) return errorResponse(result);
@@ -34,7 +34,7 @@ export async function DELETE(request: Request, { params }: Ctx) {
   if (originError) return errorResponse(originError);
   const { id } = await params;
 
-  const result = await withDb("DELETE /api/products/:id", (db) => products.deleteProduct(db, id));
+  const result = await withDbWrite("DELETE /api/products/:id", (db) => products.deleteProduct(db, id));
   if (!result.ok) return errorResponse(result);
   revalidateStores(result.data.store_id);
   return noContent();

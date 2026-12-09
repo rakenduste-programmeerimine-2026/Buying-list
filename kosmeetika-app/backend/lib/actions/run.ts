@@ -5,6 +5,7 @@ import { authUnavailable, isTransientAuthError, mapUnexpected } from "@/lib/data
 import { failure } from "@/lib/data/result";
 import type { ActionResult } from "@/lib/data/result";
 import type { DbClient } from "@/lib/data/types";
+import { RATE_LIMITED_MESSAGE, writeRateLimiter } from "@/lib/data/rateLimit";
 
 export const NOT_SIGNED_IN = "Sa ei ole sisse logitud. Laadi leht uuesti.";
 
@@ -18,6 +19,7 @@ export const NOT_SIGNED_IN = "Sa ei ole sisse logitud. Laadi leht uuesti.";
 export async function withDb<T>(
   context: string,
   fn: (db: DbClient) => Promise<ActionResult<T>>,
+  options: { write?: boolean } = {},
 ): Promise<ActionResult<T>> {
   let db: DbClient;
   try {
@@ -32,11 +34,23 @@ export async function withDb<T>(
     const { data, error } = await db.auth.getClaims();
     if (error && isTransientAuthError(error)) return authUnavailable(context, error);
     if (error || !data?.claims.sub) return failure("UNAUTHORIZED", NOT_SIGNED_IN);
+    // Muutvate päringute piirang kasutaja kohta (vt lib/data/rateLimit.ts).
+    if (options.write && !writeRateLimiter.take(data.claims.sub).allowed) {
+      return failure("RATE_LIMITED", RATE_LIMITED_MESSAGE);
+    }
   } catch (err) {
     return mapUnexpected(err, context);
   }
 
   return fn(db);
+}
+
+/** Sama mis `withDb`, aga muutvale päringule: rakendab kasutajapõhist päringupiirangut. */
+export function withDbWrite<T>(
+  context: string,
+  fn: (db: DbClient) => Promise<ActionResult<T>>,
+): Promise<ActionResult<T>> {
+  return withDb(context, fn, { write: true });
 }
 
 /** Värskendab Next.js vahemälu pärast edukat muudatust. */

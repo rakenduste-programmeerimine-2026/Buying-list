@@ -1,5 +1,5 @@
 import * as products from "@/lib/data/products";
-import { revalidateStores, withDb } from "@/lib/actions/run";
+import { revalidateStores, withDb, withDbWrite } from "@/lib/actions/run";
 import { toProductDto } from "@/lib/http/dto";
 import { readMutationBody } from "@/lib/http/request";
 import { errorResponse, json } from "@/lib/http/respond";
@@ -22,7 +22,7 @@ export async function POST(request: Request, { params }: Ctx) {
   const body = await readMutationBody(request);
   if (!body.ok) return errorResponse(body);
 
-  const result = await withDb("POST /api/stores/:id/products", (db) =>
+  const result = await withDbWrite("POST /api/stores/:id/products", (db) =>
     products.createProduct(db, id, body.body.name),
   );
   if (!result.ok) return errorResponse(result);

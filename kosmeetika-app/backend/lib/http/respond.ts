@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { ErrorCode, Failure } from "@/lib/data/result";
+import { WRITE_LIMIT } from "@/lib/data/rateLimit";
 
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION: 400,
@@ -7,6 +8,7 @@ const STATUS: Record<ErrorCode, number> = {
   CONFLICT: 409,
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
+  RATE_LIMITED: 429,
   CONFIG: 503,
   UNKNOWN: 500,
 };
@@ -27,8 +29,8 @@ export function noContent(): NextResponse {
 
 /** Veavastus kujul `{ error, code }`, mida frontend saab kasutajale näidata. */
 export function errorResponse(failure: Failure): NextResponse {
-  return NextResponse.json(
-    { error: failure.error, code: failure.code },
-    { status: statusFor(failure.code), headers: NO_STORE },
-  );
+  const headers: Record<string, string> = { ...NO_STORE };
+  // 429 puhul ütleb Retry-After kliendile, millal uuesti proovida (akna pikkus).
+  if (failure.code === "RATE_LIMITED") headers["Retry-After"] = String(Math.ceil(WRITE_LIMIT.windowMs / 1000));
+  return NextResponse.json({ error: failure.error, code: failure.code }, { status: statusFor(failure.code), headers });
 }
